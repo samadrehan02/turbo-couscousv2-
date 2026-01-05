@@ -1,0 +1,17 @@
+{
+  "external_scan": [
+    "tblExternalScanResult",
+    "OutsideScanResultResponse"
+  ],
+  "company_core": [
+    "tblCustomerProfile",
+    "tblFM_Sector",
+    "tblFM_UserDetails"
+  ],
+  "auth_misc": [
+    "AspNetRoles",
+    "userDetailsNew",
+    "userlicenses",
+    "userlicenses_din"
+  ]
+}

@@ -1,0 +1,620 @@
+{
+  "company size": {
+    "keywords": [
+      "small",
+      "medium",
+      "large",
+      "company size"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query is about company size",
+        "rule": "Do not apply the UserRoleId = 7 filter.",
+        "explanation": "We looked at the companies that were: based on the number of employees in each company, we grouped them into:\n\n- **Small companies** - with **1 to 50 employees**\n- **Medium companies** - with **51 to 200 employees**\n- **Large companies** - with **more than 200 employees**"
+      }
+    ]
+  },
+  "company_details": {
+    "keywords": [
+      "company details",
+      "company list",
+      "company information",
+      "company data",
+      "list of companies"
+    ],
+    "guidelines": [
+      {
+        "condition": "User asks for a list of companies",
+        "ai_action": "SELECT TOP 20 CompanyName, Domain, SectorId FROM tblCustomerProfile WHERE CreatedBy = {{insurer_id}} AND IsDeleted = 0;",
+        "explanation": ""
+      }
+    ]
+  },
+  "company_details_filtered": {
+    "keywords": [
+      "filtered company list",
+      "search company",
+      "company details by name",
+      "company filter",
+      "company search by city or address",
+      "companies in city",
+      "company zip filter",
+      "find company by location"
+    ],
+    "guidelines": [
+      {
+        "condition": "User asks for a list of companies with any specific filter such as company name, city, zip code, mail address, or web address",
+        "ai_action": "EXEC GetCompanyDetailsByFilters @InsurereId={{insurer_id}}, @CompanyName={{company_name}}, @City={{city_name}}, @MailAddress={{mail_address}}, @WebAddress={{web_address}};",
+        "explanation": ""
+      }
+    ]
+  },
+  "external_scan_details_by_company": {
+    "keywords": [
+      "external scan",
+      "external",
+      "external scan details"
+    ],
+    "guidelines": [
+      {
+        "condition": "User requests external scan details for one or more companies.",
+        "ai_action": "SELECT TOP 1 b.Domain, b.FinalScore, b.ScanExecutionDate, b.SslDescription, b.OpenedPortsDescription, b.EmailDescription, b.DNSDescription, b.WebServerDescription, b.HeaderDescription, b.DarkWebScanDescription, b.BurdenDescription, b.SSLVulnerabilityDescription, b.SslScore, b.OpenedPortsScore, b.EmailScore, b.DNSScore, b.WebServerScore, b.HeaderScore, b.DarkWebScanScore, b.BurdenScore, b.SSLVulnerabilityScore \nFROM tblCustomerProfile a \nINNER JOIN tblExternalScanResult b ON a.Id = b.UserId \nWHERE a.CompanyName LIKE '%<company_name>%' \nORDER BY b.ScanExecutionDate DESC;",
+        "explanation": "These are company's latest scan details. This ensures you're always seeing the freshest and most up-to-date information about the company’s security posture."
+      }
+    ]
+  },
+  "outsidein_scan_details_by_company": {
+    "keywords": [
+      "outsidein scan",
+      "outside-in scan",
+      "outsidein",
+      "outside-in",
+      "outsidein scan details"
+    ],
+    "guidelines": [
+      {
+        "condition": "User specifies OutsideIn scan and one or more companies.",
+        "ai_action": "SELECT TOP 1 b.Domain, b.FinalScore, b.SSLVulnerabilityResponse, b.HostIPDetailsResponse, b.scanDNSResponse, b.EmailScanResponse, b.HeaderScanResponse, b.DNSTwistResponse, b.WebServerResponse, b.SSLVulnerabilityScore, b.HostIPDetailsScore, b.scanDNSScore, b.EmailScanScore, b.HeaderScanScore, b.DNSTwistScore, b.WebServerScore \nFROM tblCustomerProfile a \nINNER JOIN OutsideScanResultResponse b ON a.Id = b.UserId \nWHERE a.CompanyName LIKE '%<company_name>%' \nORDER BY b.CreatedAt DESC;",
+        "explanation": "These are company's latest scan details. This ensures you're always seeing the freshest and most up-to-date information about the company’s security posture."
+      }
+    ]
+  },
+  "external_scan_details_by_company_only": {
+    "keywords": [
+      "scan details",
+      "scan report",
+      "company scan",
+      "company security scan"
+    ],
+    "guidelines": [
+      {
+        "condition": "User specifies only company name(s); not scan type",
+        "ai_action": "SELECT TOP 1 b.Domain, b.FinalScore, b.ScanExecutionDate, b.SslDescription, b.OpenedPortsDescription, b.EmailDescription, b.DNSDescription, b.WebServerDescription, b.HeaderDescription, b.DarkWebScanDescription, b.BurdenDescription, b.SSLVulnerabilityDescription, b.SslScore, b.OpenedPortsScore, b.EmailScore, b.DNSScore, b.WebServerScore, b.HeaderScore, b.DarkWebScanScore, b.BurdenScore, b.SSLVulnerabilityScore \nFROM tblCustomerProfile a \nINNER JOIN tblExternalScanResult b ON a.Id = b.UserId \nWHERE a.CompanyName LIKE '%<company_name>%' \nORDER BY b.ScanExecutionDate DESC;",
+        "explanation": "These are company's latest scan details. This ensures you're always seeing the freshest and most up-to-date information about the company’s security posture."
+      }
+    ]
+  },
+  "external_scan_scores_by_company": {
+    "keywords": [
+      "external scan score",
+      "external scan for",
+      "external score for",
+      "external scan score of"
+    ],
+    "guidelines": [
+      {
+        "condition": "User requests External scan score of a specific company",
+        "ai_action": "SELECT TOP 1 ROUND(CAST(b.FinalScore AS FLOAT), 2) AS [External Scan Score]FROM tblcustomerprofile a INNER JOIN tblExternalScanResult b ON a.id = b.userid WHERE a.CompanyName LIKE '%<company_name>%' ORDER BY b.createdAt DESC;",
+        "explanation": "The provided data represents an external scan score for Blue Corporate Finance GmbH & Co. KG. It includes various security-related scores such as SslScore, OpenedPortsScore, EmailScore, DNSScore, WebServerScore, HeaderScore, DarkWebScanScore, BurdenScore, and SSLVulnerabilityScore. The AverageFinalScore is calculated as the average of these individual scores."
+      }
+    ]
+  },
+  "outsidein_scan_scores_by_company": {
+    "keywords": [
+      "outsidein scan score",
+      "outsidein scan for",
+      "outsidein score for",
+      "outsidein scan score of",
+      "outside-in scan score"
+    ],
+    "guidelines": [
+      {
+        "condition": "User requests OutsideIn scan score of a specific company",
+        "ai_action": "SELECT TOP 1 ROUND(CAST(b.FinalScore AS FLOAT), 2) AS [OutsideIn Scan Score] from tblcustomerprofile a INNER JOIN OutsideScanResultResponse b on a.id = b.userid WHERE a.CompanyName like '%<company_name>%' ORDER BY b.createdAt desc;",
+        "explanation": "The provided data represents an OutsideIn scan score. It includes various security-related scores such as SSLVulnerabilityScore, HostIPDetailsScore, scanDNSScore, EmailScanScore, HeaderScanScore, DNSTwistScore, and WebServerScore. The AverageFinalScore is calculated as the average of these individual scores."
+      }
+    ]
+  },
+  "scan_scores_by_company_only": {
+    "keywords": [
+      "company scan score",
+      "latest scan for",
+      "scan score of",
+      "company scan result"
+    ],
+    "guidelines": [
+      {
+        "condition": "User wants scan scores of a specific company but doesn't specify the scan type.",
+        "ai_action": "SELECT TOP 1 b.FinalScore as 'External Scan Score' from tblcustomerprofile a INNER JOIN tblexternalscanresult b on a.id = b.userid WHERE a.CompanyName like '%<company_name>%' ORDER BY b.ScanExecutionDate desc;",
+        "explanation": "The score is being shown from the latest OutsideIn scan, AI pulls the FinalScore, which is a single number that reflects how secure the company is based on the external scan."
+      }
+    ]
+  },
+  "companies that have performed scans": {
+    "keywords": [
+      "scans performed",
+      "performed scans",
+      "how many companies have performed scans"
+    ],
+    "guidelines": [
+      {
+        "condition": "User asks for the number of companies that have performed scans, optionally specifying a scan type such as 'External' or 'Outside'.",
+        "ai_action": "SELECT CompanyCount AS [Company Count], ScanType FROM (\n  SELECT COUNT(DISTINCT UserId) AS CompanyCount, ScanType = 'External' \n  FROM tblExternalScanResult \n  WHERE CreatedBy = 14 AND CreatedByRoleId = 2 AND UserRoleId = 7 \n    AND ScanExecutionDate IN (\n      SELECT MAX(ScanExecutionDate) \n FROM tblExternalScanResult \n GROUP BY UserId, UserRoleId\n)\n  UNION ALL\n  SELECT COUNT(DISTINCT UserId) AS CompanyCount, ScanType = 'Outside' \n  FROM OutsideScanResultResponse \n  WHERE CreatedBy = 14 AND CreatedByRoleId = 2 AND UserRoleId = 7 \n    AND CreatedAt IN (\n      SELECT MAX(CreatedAt) \n      FROM OutsideScanResultResponse \n      GROUP BY UserId, UserRoleId\n    )\n) AS ScoreData \nWHERE (@ScanType = '' OR ScanType = @ScanType);",
+        "explanation": "This query returns the count of unique companies that have performed either 'External' or 'Outside' scans, depending on the scan type specified. If no scan type is specified, it returns counts for both."
+      }
+    ]
+  },
+  "top_company_by_scan_count": {
+    "keywords": [
+      "top company",
+      "top n companies",
+      "most active companies",
+      "scans performed"
+    ],
+    "guidelines": [
+      {
+        "condition": "No score or scan type mentioned",
+        "rule": "Return the top N companies who have performed any scan (regardless of type). Just return company names. N should be dynamically extracted from the user query.",
+        "explanation": "This will give you the top N companies that have performed scans."
+      }
+    ]
+  },
+  "top_company_by_scan_score": {
+    "keywords": [
+      "highest score",
+      "top score",
+      "final score",
+      "maximum score",
+      "lowest score",
+      "worst score",
+      "most vulnerable",
+      "highest vulnerability"
+    ],
+    "guidelines": [
+      {
+        "condition": "User asked for companies with highest scan scores and did not specify scan type. Trigger keywords include: 'highest score', 'top score', 'final score', 'maximum score'",
+        "rule": "Use a CTE on tblExternalScanResult. Select the most recent scan entry per company (based on ScanExecutionDate). Then return the top N companies with the highest FinalScore. Do not use average. Sort in descending order.",
+        "explanation": "This will give you the top N companies with the highest scan scores."
+      },
+      {
+        "condition": "User asked for companies with lowest scan scores or highest vulnerabilities and did not specify scan type. Trigger keywords include: 'lowest score', 'worst score', 'most vulnerable', 'highest vulnerability'",
+        "rule": "Use a CTE on tblExternalScanResult. Select the most recent scan entry per company (based on ScanExecutionDate). Then return the top N companies with the lowest FinalScore. Do not use average. Sort in ascending order.",
+        "explanation": "This will give you the top N companies with the lowest scan scores."
+      }
+    ]
+  },
+  "top_company_by_specific_scan_type": {
+    "keywords": [
+      "external",
+      "outsidein",
+      "scan type"
+    ],
+    "guidelines": [
+      {
+        "condition": "Scan type is mentioned",
+        "rule": "Use a CTE on respective scan table and return top N companies based on latest scan score. Do not average.",
+        "explanation": "This will give you the top N companies with the highest scan scores for the specified scan type."
+      }
+    ]
+  },
+  "industries_we_have": {
+    "keywords": [
+      "industry we have",
+      "industries we have",
+      "sector we have",
+      "count of industry",
+      "count of industries",
+      "how many industry we have",
+      "how many industries we have",
+      "how many industry do we have",
+      "how many industries do we have",
+      "list of industries",
+      "list of industry"
+    ],
+    "guidelines": [
+      {
+        "condition": "User asks for the distinct list or count of industries/sectors (even with minor typos or singular/plural variations)",
+        "ai_action": "SELECT DISTINCT s.Sector FROM tblCustomerProfile cp JOIN tblFM_Sector s ON cp.SectorId = s.Id WHERE cp.IsDeleted = 0 AND cp.CreatedBy = {{insurer_id}};",
+        "explanation": ""
+      }
+    ]
+  },
+  "count_of_companies_in_various_sectors": {
+    "keywords": [
+      "various sectors",
+      "across various sectors"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query is asking for the count of companies across different sectors without mentioning scan-related data.",
+        "ai_action": "SELECT b.Sector, COUNT(*) AS 'Count of companies' FROM tblCustomerProfile a INNER JOIN tblFM_Sector b ON a.SectorId = b.Id WHERE a.IsDeleted = 0 GROUP BY a.SectorId, b.Sector;",
+        "explanation": ""
+      }
+    ]
+  },
+  "company_list_by_sector": {
+    "keywords": [
+      "list of companies",
+      "names of companies",
+      "companies in sector",
+      "companies under",
+      "companies belonging to sector",
+      "show companies from sector"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query asks for a list of companies within a specific sector and the sector name is mentioned.",
+        "ai_action": "SELECT TOP 20 CompanyName FROM tblCustomerProfile WHERE SectorId IN (SELECT Id FROM tblFM_Sector WHERE Sector LIKE '%<sector_name>%') AND CreatedBy = {{insurer_id}} AND CreatedByRole = 2 AND IsDeleted = 0;",
+        "explanation": "This returns one company name from the specified sector based on the given filters. You can remove TOP 1 to see the full list."
+      }
+    ]
+  },
+  "count_of_portfolio_companies": {
+    "keywords": [
+      "portfolio companies",
+      "companies in portfolio",
+      "count of companies in portfolio",
+      "number of portfolio companies"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query is asking for the count of companies created by the insurer (portfolio view).",
+        "ai_action": "SELECT COUNT(*) FROM tblCustomerProfile WHERE CreatedBy = {{insurer_id}} AND IsDeleted = 0;",
+        "explanation": "This will give you the count of companies in the portfolio."
+      }
+    ]
+  },
+  "portfolio_risk_frequency_all_companies": {
+    "keywords": [
+      "Common vulnerabilities",
+      "Prevalent security issues",
+      "Frequent exploits",
+      "Top cybersecurity risks",
+      "Common attack vectors",
+      "Frequent security gaps"
+    ],
+    "guidelines": [
+      {
+        "condition": "User asks about the frequency of risks without specifying any company, and no company name is mentioned in the query.",
+        "ai_action": "EXEC GetPortfolioRiskFrequency @InsurerId=<insurer_id>, @CompanyName='';",
+        "explanation": "This will give you the risk frequency across all companies in the portfolio."
+      }
+    ]
+  },
+  "portfolio_risk_frequency_by_company": {
+    "keywords": [
+      "Common vulnerabilities",
+      "Prevalent security issues",
+      "Frequent exploits",
+      "Top cybersecurity risks",
+      "Common attack vectors",
+      "Active risk in company",
+      "Risk threats of company",
+      "Frequent security gaps"
+    ],
+    "guidelines": [
+      {
+        "condition": "User asks about the frequency of risks for a specific company, and a company name is mentioned in the query.",
+        "ai_action": "EXEC GetPortfolioRiskFrequency @InsurerId=<insurer_id>, @CompanyName='<company_name>';",
+        "explanation": "This will give you the risk frequency for the specified company."
+      }
+    ]
+  },
+  "portfolio_active_critical_vulnerabilities_all_companies": {
+    "keywords": [
+      "Active critical vulnerabilities",
+      "Ongoing critical threats",
+      "Critical security flaws",
+      "Currently active exploits",
+      "Urgent vulnerabilities",
+      "Critical risks in portfolio"
+    ],
+    "guidelines": [
+      {
+        "condition": "User asks about active critical vulnerabilities across all companies without specifying a company",
+        "ai_action": "EXEC GetVulnerablePortfolioCompanies @InsurerId=<insurer_id>, @ScanType='',@CompanyName='';",
+        "explanation": "This will give you the active critical vulnerabilities across all companies in the portfolio."
+      }
+    ]
+  },
+  "portfolio_active_critical_vulnerabilities_by_company": {
+    "keywords": [
+      "Active critical vulnerabilities",
+      "Ongoing critical threats",
+      "Critical security flaws",
+      "Currently active exploits",
+      "Urgent vulnerabilities",
+      "Critical risks in portfolio"
+    ],
+    "guidelines": [
+      {
+        "condition": "User asks about active critical vulnerabilities for a specific company",
+        "ai_action": "EXEC GetVulnerablePortfolioCompanies @InsurerId=<insurer_id>, @CompanyName='<company_name>';",
+        "explanation": "This will give you the active critical vulnerabilities for the specified company."
+      }
+    ]
+  },
+  "companies_with_ssl_configured": {
+    "keywords": [
+      "SSL configured companies",
+      "SSL properly configured",
+      "companies with SSL setup",
+      "SSL is working",
+      "SSL enabled"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query asks for companies where SSL is correctly configured.",
+        "ai_action": "select company names where SSL is properly configured.\n\nSELECT TOP 20 a.companyName, a.Domain FROM tblCustomerProfile a INNER JOIN tblExternalScanResult b ON a.id = b.userid WHERE SslDescription LIKE '%Die SSL%';",
+        "explanation": "This will give you the list of companies with SSL configured."
+      }
+    ]
+  },
+  "companies_with_ssl_not_configured": {
+    "keywords": [
+      "SSL not configured",
+      "SSL missing",
+      "SSL not working",
+      "no SSL setup",
+      "TLS encryption?",
+      "unencrypted protocols?"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query asks for companies where SSL is not configured.",
+        "ai_action": "select company names where SSL is not configured.\n\nSELECT TOP 20 a.companyName, a.Domain FROM tblCustomerProfile a INNER JOIN tblExternalScanResult b ON a.id = b.userid WHERE SslDescription LIKE '%SSL ist nicht konfiguriert%';",
+        "explanation": "This will give you the list of companies without SSL configured."
+      }
+    ]
+  },
+  "count_of_ssl_configured_companies": {
+    "keywords": [
+      "count of SSL configured",
+      "number of companies with SSL"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query is asking for count of companies have SSL correctly configured.",
+        "ai_action": "with SSL properly configured.\n\nSELECT COUNT(UserId) AS 'SSL Configured' FROM tblExternalScanResult WHERE SslDescription LIKE '%Die SSL%';",
+        "explanation": "This will give you the count of companies with SSL configured."
+      }
+    ]
+  },
+  "count_of_ssl_not_configured_companies": {
+    "keywords": [
+      "count of SSL not configured",
+      "how many don't have SSL",
+      "SSL missing count",
+      "SSL not setup count"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query is asking for how many companies do not have SSL configured.",
+        "ai_action": "SELECT COUNT(UserId) AS 'SSL ist nicht konfiguriert' FROM tblExternalScanResult WHERE SslDescription LIKE '%SSL ist nicht konfiguriert%';",
+        "explanation": "This will give you the count of companies without SSL configured."
+      }
+    ]
+  },
+  "systems_responding_to_ping_or_icmp": {
+    "keywords": [
+      "respond to ping",
+      "respond to ICMP",
+      "ping requests",
+      "icmp responses",
+      "systems that reply to ping",
+      "machines answering to ping"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query is asking for systems that respond to ICMP or ping requests (implying weak firewall configuration or visibility to network scans).",
+        "ai_action": "SELECT COUNT(DISTINCT UserId) AS 'Count of systems' FROM OutsideScanResultResponse a JOIN tblCustomerProfile b ON a.UserId = b.id WHERE WebServerResponse NOT LIKE '%Error%' AND b.IsDeleted = 0;",
+        "explanation": "This will give you the count of systems that respond to ping or ICMP."
+      }
+    ]
+  },
+  "systems_not_responding_to_ping_or_icmp": {
+    "keywords": [
+      "do not respond to ping",
+      "ping blocked",
+      "ICMP blocked",
+      "no ICMP response",
+      "systems not replying to ping"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query is asking for systems that do NOT respond to ICMP or ping (i.e., systems that are hardened or blocking such requests).",
+        "ai_action": "SELECT COUNT(DISTINCT UserId) AS 'Count of systems' FROM OutsideScanResultResponse WHERE SSLVulnerabilityResponse = '' AND DNSTwistResponse = '' AND scanDNSResponse = '' AND HeaderScanResponse = '' AND HostIPDetailsResponse = '' AND EmailScanResponse = '' AND WebServerResponse LIKE '%Error%';",
+        "explanation": "This will give you the count of systems that do not respond to ping or ICMP."
+      }
+    ]
+  },
+  "systems_with_rdp_port_open": {
+    "keywords": [
+      "port 3389 open",
+      "RDP access",
+      "remote desktop open",
+      "RDP port exposed",
+      "systems with RDP enabled",
+      "machines with port 3389 open"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query is asking for companies or systems where Remote Desktop Protocol (RDP) port 3389 is open, indicating remote access exposure.",
+        "ai_action": "SELECT b.companyName, a.domain FROM tblExternalScanResult a INNER JOIN tblCustomerProfile b ON a.userid = b.id WHERE OpenedPortsDescription LIKE '%3389%';",
+        "explanation": "This will give you the list of systems with RDP port open."
+      }
+    ]
+  },
+  "web_server_headers_visibility": {
+    "keywords": [
+      "web server headers",
+      "visible headers"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query is asking whether web server headers are fully visible.",
+        "ai_action": "with `@Type = 'Header'`. Include `@InsurerId` and optionally `@CompanyName` if the user specifies a company.\n\nExample with company:\nEXEC getInsurerScanDetailsByType @Type='Header', @InsurerId={{insurer_id}}, @CompanyName='{{company_name}}';\n\nExample without company:\nEXEC getInsurerScanDetailsByType @Type='Header', @InsurerId={{insurer_id}};",
+        "explanation": "This will give you the scan details related to web server headers visibility."
+      }
+    ]
+  },
+  "misconfigured_dns_entries": {
+    "keywords": [
+      "misconfigured DNS",
+      "DNS misconfiguration",
+      "DNS vulnerabilities",
+      "wrong DNS setup",
+      "DNS issues",
+      "incorrect DNS entries",
+      "DNS recoreds"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query is asking whether there are DNS misconfigurations or DNS records.",
+        "ai_action": "with `@Type = 'DNS'`. Include `@InsurerId` and optionally `@CompanyName` if specified by the user.\n\nExample with company:\nEXEC getInsurerScanDetailsByType @Type='DNS', @InsurerId={{insurer_id}}, @CompanyName='{{company_name}}';\n\nExample without company:\nEXEC getInsurerScanDetailsByType @Type='DNS', @InsurerId={{insurer_id}};",
+        "explanation": "This will give you the scan details related to DNS misconfigurations."
+      }
+    ]
+  },
+  "technical score": {
+    "keywords": [
+      "tech score",
+      "overall technical score",
+      "avg technical score"
+    ],
+    "guidelines": [
+      {
+        "condition": "User query is about technical scores",
+        "ai_action": "EXEC PortfolioAverageTechnicalScore @InsurerId={{insurer_id}};",
+        "explanation": "This will give you the average technical score across both scan types for the specified insurer."
+      }
+    ]
+  },
+  "critical_findings": {
+    "keywords": [
+      "critical finding",
+      "high risk finding",
+      "severe issue",
+      "major vulnerability",
+      "critical score"
+    ],
+    "guidelines": [
+      {
+        "condition": "User asks for the number of critical findings or high-risk issues or critical findings in their portfolio (score below threshold like 45).",
+        "ai_action": "EXEC GetPortfolioCriticalFindings @InsurerId={{insurer_id}};",
+        "explanation": "Fetches the count of critical external scan findings (FinalScore < 45) for companies created by the given insurer."
+      }
+    ]
+  },
+  "trend_analysis": {
+    "keywords": [
+      "trend analysis",
+      "performance trend",
+      "security trend",
+      "change over time",
+      "recent activity",
+      "specific date trend",
+      "trend on",
+      "trend for date"
+    ],
+    "guidelines": [
+      {
+        "condition": "User asks to view trends or patterns over time in their portfolio’s security or performance for recent days or past weeks (e.g., 'show last 7 days trend')",
+        "ai_action": "EXEC GetTrendAnalysisDataforPortfolioDashboard @InsurerId={{insurer_id}}, @DaysBack={{days_back}};",
+        "explanation": ""
+      },
+      {
+        "condition": "User asks to view trends or performance for a specific date (e.g., 'show trend for 25 June', 'trend analysis on 2025-06-25')",
+        "ai_action": "EXEC GetTrendAnalysisDataforPortfolioDashboard @InsurerId={{insurer_id}}, @SpecificDate='{{specific_date}}';",
+        "explanation": ""
+      },
+      {
+        "condition": "User asks for general trend analysis without mentioning a specific date or number of days (e.g., 'show trend analysis')",
+        "ai_action": "EXEC GetTrendAnalysisDataforPortfolioDashboard @InsurerId={{insurer_id}};",
+        "explanation": ""
+      }
+    ]
+  },
+  "comparison_data_by_type": {
+    "keywords": [
+      "compare by sector",
+      "compare by size",
+      "compare by region",
+      "sector wise comparison",
+      "size based comparison"
+    ],
+    "guidelines": [
+      {
+        "condition": "User wants comparison scores or performace scores of industries or sectores",
+        "ai_action": "EXEC GetComparisonDataForPortfolioDashboard @Type = 'Sector', @InsurerId = {{insurer_id}};",
+        "explanation": ""
+      },
+      {
+        "condition": "User wants comparison scores for a single industry or sector (e.g., Healthcare), whether or not the word 'sector' or 'industry' is mentioned",
+        "ai_action": "EXEC GetComparisonDataForPortfolioDashboard @Type = 'Sector', @InsurerId = {{insurer_id}}, @Sector = '{{sector_name}}';",
+        "explanation": ""
+      },
+      {
+        "condition": "User wants comparison scores or performance scores for one or more industries or sectors (e.g., Healthcare, Retail), whether or not the word 'sector' or 'industry' is mentioned",
+        "ai_action": "EXEC GetComparisonDataForPortfolioDashboard @Type = 'Sector', @InsurerId = {{insurer_id}}, @Sector = {{comma_separated_sector_names}};",
+        "explanation": ""
+      },
+      {
+        "condition": "User wants comparison scores or performance scores",
+        "ai_action": "EXEC GetComparisonDataForPortfolioDashboard @Type = 'Region', @InsurerId = {{insurer_id}};",
+        "explanation": ""
+      },
+      {
+        "condition": "User wants comparison scores or performance scores based on a specific region or city (e.g., Berlin, Mumbai), even if the word 'region' or 'city' is not explicitly mentioned",
+        "ai_action": "EXEC GetComparisonDataForPortfolioDashboard @Type = 'Region', @InsurerId = {{insurer_id}}, @City = '{{city_name}}';",
+        "explanation": ""
+      },
+      {
+        "condition": "User wants size-wise comparison data or performance scores",
+        "ai_action": "EXEC GetComparisonDataForPortfolioDashboard @Type='Size', @InsurerId={{insurer_id}};",
+        "explanation": ""
+      },
+      {
+        "condition": "User wants size-wise comparison data or performance scores by company size (e.g. 0-24)",
+        "ai_action": "EXEC GetComparisonDataForPortfolioDashboard @Type='Size', @InsurerId={{insurer_id}}, @Size='{{size_range}}';",
+        "explanation": ""
+      }
+    ]
+  },
+  "benchmarks_data": {
+    "keywords": [
+      "benchmark",
+      "market comparison",
+      "security level",
+      "portfolio vs market",
+      "insurer ranking"
+    ],
+    "guidelines": [
+      {
+        "condition": "User asked for market benchmark data",
+        "ai_action": "EXEC GetInsurerDashboardBenchmarkData @InsurerId={{insurer_id}}, @PlanId='', @RoleId=7;",
+        "explanation": "Here you can see a comparison of your average security level with the anonymized market average of other insurers. <br>This allows you to see at a glance how your portfolio compares to the market and whether targeted measures are necessary to differentiate yourself from the competition."
+      },
+      {
+        "condition": "User asked for market benchmark data and mentioned a specific benchmark type like 'outside'",
+        "ai_action": "EXEC GetInsurerDashboardBenchmarkData @InsurerId={{insurer_id}}, @PlanId='', @RoleId=7, @BenchmarkType='outside';",
+        "explanation": ""
+      },
+      {
+        "condition": "User asked for market benchmark data and mentioned a specific benchmark type like 'perimeter'",
+        "ai_action": "EXEC GetInsurerDashboardBenchmarkData @InsurerId={{insurer_id}}, @PlanId='', @RoleId=7, @BenchmarkType='perimeter';",
+        "explanation": ""
+      }
+    ]
+  }
+}

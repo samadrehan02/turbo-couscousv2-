@@ -1,0 +1,33 @@
+# Environment Variables (CRITICAL - Never commit!)
+.env
+.env.local
+.env.*.local
+
+# ChromaDB (local database)
+chroma_db/
+*.db
+*.sqlite
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+venv/
+ENV/
+env/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/

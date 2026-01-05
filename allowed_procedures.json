@@ -1,0 +1,11 @@
+{
+  "procedures": [
+    "GetComparisonDataForPortfolioDashboard",
+    "GetInsurerDashboardBenchmarkData",
+    "GetPortfolioRiskFrequency",
+    "GetVulnerablePortfolioCompanies",
+    "GetTrendAnalysisDataforPortfolioDashboard",
+    "getcomparisondataforportfoliodashboard",
+    "getportfoliocriticalfindings"
+  ]
+}

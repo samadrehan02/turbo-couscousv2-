@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+
+pydantic
+
+pyodbc
+
+chromadb
+
+ollama
+
+sqlparse
+
+rapidfuzz
+
+python-dotenv
